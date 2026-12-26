@@ -20,6 +20,7 @@ from pfvol.benchmarks import ewma_vol, garch_next_vol, garch_params, rolling_std
 from pfvol.data import load_prices, log_returns
 from pfvol.metrics import diebold_mariano, forward_realized_vol, qlike_losses
 from pfvol.model import annualize
+from pfvol.config import moment_mu
 
 OUT = Path(__file__).resolve().parent.parent / "docs"
 N, N_SEEDS = 2000, 5
