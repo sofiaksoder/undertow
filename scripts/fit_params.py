@@ -17,6 +17,7 @@ import style
 
 from pfvol import JumpParams, SVParams, particle_filter
 from pfvol.data import load_prices, log_returns
+from pfvol.config import moment_mu
 
 OUT = Path(__file__).resolve().parent.parent / "docs"
 TRAIN_END, TEST_START, TEST_END = "2018-12-31", "2019-01-01", "2024-12-31"
