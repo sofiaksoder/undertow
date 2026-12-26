@@ -104,7 +104,7 @@ def main() -> None:
     n_test = int(((ret.index >= TEST_START) & (ret.index <= TEST_END)).sum())
     print(f"train {n_train} days, test {n_test} days")
 
-    with ProcessPoolExecutor(8, initializer=_init, initargs=(r,)) as ex:
+    with ProcessPoolExecutor(initializer=_init, initargs=(r,)) as ex:
         # 1) coarse grid, one seed
         jobs = [{"phi": ph, "sig": sg, "mu": moment_mu(train, ph, sg) + off, "off": off, "seed": 0,
                  "n": n_train} for ph in PHIS for sg in SIGS for off in MU_OFFSETS]
@@ -156,7 +156,7 @@ def main() -> None:
             print(f"{name:38s} train {np.mean(tr):9.1f}   test {np.mean(te):9.1f}")
 
     # likelihood surface at the best mu offset: every cell averaged over SURFACE_SEEDS seeds
-    with ProcessPoolExecutor(8, initializer=_init, initargs=(r,)) as ex:
+    with ProcessPoolExecutor(initializer=_init, initargs=(r,)) as ex:
         surf = surface_grid(ex, train, n_train, best["off"])
     plot_surface(surf, best)
     (OUT / "results").mkdir(exist_ok=True)
