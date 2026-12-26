@@ -33,36 +33,6 @@ def forward_realized_vol(returns: np.ndarray, horizon: int = 5) -> np.ndarray:
     return out
 
 
-def qlike(vol_forecast: np.ndarray, next_returns: np.ndarray) -> float:
-    """Mean of log(var) + r^2 / var. Lower is better."""
-    var = np.asarray(vol_forecast) ** 2
-    return float(np.mean(np.log(var) + np.asarray(next_returns) ** 2 / var))
-
-
-def score_forecasts(returns: np.ndarray, forecasts: dict[str, np.ndarray],
-                    mask: np.ndarray | None = None, horizon: int = 5) -> dict[str, dict[str, float]]:
-    """Score next-day vol forecasts. forecasts[name][t] is made after seeing r_t, for day t+1.
-
-    All methods are scored on the same days (where every method has a forecast).
-    """
-    r = np.asarray(returns)
-    n = len(r)
-    ok = np.ones(n, dtype=bool) if mask is None else mask.copy()
-    for f in forecasts.values():
-        ok &= np.isfinite(f)
-    ok[-horizon:] = False  # need `horizon` future days for the proxy
-    proxy = forward_realized_vol(r, horizon)
-    idx = np.where(ok)[0]
-    out = {}
-    for name, f in forecasts.items():
-        out[name] = {
-            "qlike": qlike(f[idx], r[idx + 1]),
-            f"mae_rv{horizon}": mae(f[idx], proxy[idx]),
-            "n_days": int(len(idx)),
-        }
-    return out
-
-
 def qlike_losses(vol_forecast: np.ndarray, next_returns: np.ndarray) -> np.ndarray:
     """Per-day QLIKE loss: log(var) + r^2 / var. Lower is better."""
     var = np.asarray(vol_forecast) ** 2
