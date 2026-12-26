@@ -49,10 +49,6 @@ def _loglik(job: dict) -> float:
     return res.loglik
 
 
-def moment_mu(r: np.ndarray, phi: float, sig: float) -> float:
-    return float(np.log(np.mean(r**2)) - 0.5 * sig**2 / (1 - phi**2))
-
-
 def surface_grid(ex, train: np.ndarray, n_train: int, off: float) -> dict:
     """Training log-likelihood over the (phi, sigma_eta) grid at one mu offset, mean and standard error
     over SURFACE_SEEDS filter seeds (the likelihood estimate is itself noisy)."""
