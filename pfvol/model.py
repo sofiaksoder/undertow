@@ -71,34 +71,6 @@ def simulate(
     return SVPath(h=h, returns=vol * eps, vol=vol)
 
 
-def simulate_regime(
-    n: int,
-    calm: SVParams = SVParams(),
-    stressed: SVParams = SVParams(mu=-8.0, phi=0.97, sigma_eta=0.25),
-    p_calm_to_stressed: float = 0.01,
-    p_stressed_to_calm: float = 0.04,
-    seed: int = 0,
-    shocks: dict[int, float] | None = None,
-) -> SVPath:
-    """SV model whose parameters switch between a calm and a stressed regime (Markov chain)."""
-    rng = np.random.default_rng(seed)
-    u = rng.random(n)
-    eta = rng.standard_normal(n)
-    eps = rng.standard_normal(n)
-    regime = np.zeros(n, dtype=int)
-    h = np.empty(n)
-    h[0] = calm.mu + calm.stationary_std * eta[0]
-    for t in range(1, n):
-        prev = regime[t - 1]
-        flip = u[t] < (p_stressed_to_calm if prev == 1 else p_calm_to_stressed)
-        regime[t] = 1 - prev if flip else prev
-        p = stressed if regime[t] == 1 else calm
-        h[t] = p.mu + p.phi * (h[t - 1] - p.mu) + p.sigma_eta * eta[t]
-    h = _apply_shocks(h, calm.phi, shocks)
-    vol = np.exp(h / 2.0)
-    return SVPath(h=h, returns=vol * eps, vol=vol, regime=regime)
-
-
 def _apply_shocks(h: np.ndarray, phi: float, shocks: dict[int, float] | None) -> np.ndarray:
     """Add each shock to h on its day and let it decay through the AR(1) persistence."""
     if not shocks:
