@@ -27,10 +27,6 @@ TRAIN_END, TEST_START, TEST_END = "2018-12-31", "2019-01-01", "2024-12-31"
 HORIZON = 5
 
 
-def moment_mu(r: np.ndarray, phi: float, sig: float) -> float:
-    return float(np.log(np.mean(r**2)) - 0.5 * sig**2 / (1 - phi**2))
-
-
 def main() -> None:
     fit = json.loads((OUT / "results" / "fit.json").read_text())
     prices = load_prices("SPY", "2010-01-01", "2024-12-31")
